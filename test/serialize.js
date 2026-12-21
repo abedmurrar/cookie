@@ -1,8 +1,13 @@
+'use strict'
 
-var assert = require('assert');
-var Buffer = require('safe-buffer').Buffer
+// cookie 0.7.2's own tests (test/serialize.js), on node:test in place of
+// mocha, with Buffer from node:buffer in place of safe-buffer.
 
-var cookie = require('..');
+const { describe, it } = require('node:test')
+const assert = require('node:assert')
+const { Buffer } = require('node:buffer')
+
+const cookie = require('..')
 
 describe('cookie.serialize(name, value)', function () {
   it('should serialize name and value', function () {
@@ -33,13 +38,13 @@ describe('cookie.serialize(name, value)', function () {
       'foo`bar',
       'foo|bar',
       'foo~bar',
-      'foo7bar',
-    ];
+      'foo7bar'
+    ]
 
     validNames.forEach(function (name) {
-      assert.equal(cookie.serialize(name, 'baz'), name + '=baz');
-    });
-  });
+      assert.equal(cookie.serialize(name, 'baz'), name + '=baz')
+    })
+  })
 
   it('should throw for invalid name', function () {
     var invalidNames = [
@@ -57,21 +62,20 @@ describe('cookie.serialize(name, value)', function () {
       'foo\tfoo',
       'foo"foo',
       'foo<script>foo'
-    ];
+    ]
 
     invalidNames.forEach(function (name) {
       assert.throws(
         cookie.serialize.bind(cookie, name, 'bar'),
         /argument name is invalid/,
         'Expected an error for invalid name: ' + name
-      );
-    });
-  });
-});
+      )
+    })
+  })
+})
 
 describe('cookie.serialize(name, value, options)', function () {
   describe('with "domain" option', function () {
-
     it('should serialize valid domain', function () {
       var validDomains = [
         'example.com',
@@ -81,15 +85,12 @@ describe('cookie.serialize(name, value, options)', function () {
         '.localhost',
         'my-site.org',
         'localhost'
-      ];
+      ]
 
       validDomains.forEach(function (domain) {
-        assert.equal(
-          cookie.serialize('foo', 'bar', { domain: domain }),
-          'foo=bar; Domain=' + domain
-        );
-      });
-    });
+        assert.equal(cookie.serialize('foo', 'bar', { domain: domain }), 'foo=bar; Domain=' + domain)
+      })
+    })
 
     it('should throw for invalid domain', function () {
       var invalidDomains = [
@@ -99,55 +100,73 @@ describe('cookie.serialize(name, value, options)', function () {
         'domain..com',
         'example.com; Path=/',
         'example.com /* inject a comment */'
-      ];
+      ]
 
       invalidDomains.forEach(function (domain) {
         assert.throws(
           cookie.serialize.bind(cookie, 'foo', 'bar', { domain: domain }),
           /option domain is invalid/,
           'Expected an error for invalid domain: ' + domain
-        );
-      });
-    });
+        )
+      })
+    })
   })
 
   describe('with "encode" option', function () {
     it('should throw on non-function value', function () {
-      assert.throws(cookie.serialize.bind(cookie, 'foo', 'bar', { encode: 42 }),
-        /option encode is invalid/)
+      assert.throws(cookie.serialize.bind(cookie, 'foo', 'bar', { encode: 42 }), /option encode is invalid/)
     })
 
     it('should specify alternative value encoder', function () {
-      assert.deepEqual(cookie.serialize('foo', 'bar', {
-        encode: function (v) { return Buffer.from(v, 'utf8').toString('base64') }
-      }), 'foo=YmFy')
+      assert.deepEqual(
+        cookie.serialize('foo', 'bar', {
+          encode: function (v) {
+            return Buffer.from(v, 'utf8').toString('base64')
+          }
+        }),
+        'foo=YmFy'
+      )
     })
 
     it('should throw when returned value is invalid', function () {
-      assert.throws(cookie.serialize.bind(cookie, 'foo', '+ \n', {
-        encode: function (v) { return v }
-      }), /argument val is invalid/)
-      assert.throws(cookie.serialize.bind(cookie, 'foo', 'foo bar', {
-        encode: function (v) { return v }
-      }), /argument val is invalid/)
+      assert.throws(
+        cookie.serialize.bind(cookie, 'foo', '+ \n', {
+          encode: function (v) {
+            return v
+          }
+        }),
+        /argument val is invalid/
+      )
+      assert.throws(
+        cookie.serialize.bind(cookie, 'foo', 'foo bar', {
+          encode: function (v) {
+            return v
+          }
+        }),
+        /argument val is invalid/
+      )
     })
   })
 
   describe('with "expires" option', function () {
     it('should throw on non-Date value', function () {
-      assert.throws(cookie.serialize.bind(cookie, 'foo', 'bar', { expires: 42 }),
-        /option expires is invalid/)
+      assert.throws(cookie.serialize.bind(cookie, 'foo', 'bar', { expires: 42 }), /option expires is invalid/)
     })
 
     it('should throw on invalid date', function () {
-      assert.throws(cookie.serialize.bind(cookie, 'foo', 'bar', { expires: new Date(NaN) }),
-        /option expires is invalid/)
+      assert.throws(
+        cookie.serialize.bind(cookie, 'foo', 'bar', { expires: new Date(NaN) }),
+        /option expires is invalid/
+      )
     })
 
     it('should set expires to given date', function () {
-      assert.equal(cookie.serialize('foo', 'bar', {
-        expires: new Date(Date.UTC(2000, 11, 24, 10, 30, 59, 900))
-      }), 'foo=bar; Expires=Sun, 24 Dec 2000 10:30:59 GMT')
+      assert.equal(
+        cookie.serialize('foo', 'bar', {
+          expires: new Date(Date.UTC(2000, 11, 24, 10, 30, 59, 900))
+        }),
+        'foo=bar; Expires=Sun, 24 Dec 2000 10:30:59 GMT'
+      )
     })
   })
 
@@ -217,16 +236,16 @@ describe('cookie.serialize(name, value, options)', function () {
         '/../foo/bar',
         '../foo/',
         './'
-      ];
+      ]
 
       validPaths.forEach(function (path) {
         assert.equal(
           cookie.serialize('foo', 'bar', { path: path }),
           'foo=bar; Path=' + path,
           'Expected serialized value for path: ' + path
-        );
-      });
-    });
+        )
+      })
+    })
 
     it('should throw for invalid value', function () {
       var invalidPaths = [
@@ -235,17 +254,17 @@ describe('cookie.serialize(name, value, options)', function () {
         '/path/with\rnewline',
         '/; Path=/sensitive-data',
         '/login"><script>alert(1)</script>'
-      ];
+      ]
 
       invalidPaths.forEach(function (path) {
         assert.throws(
           cookie.serialize.bind(cookie, 'foo', 'bar', { path: path }),
           /option path is invalid/,
           'Expected an error for invalid path: ' + path
-        );
-      });
-    });
-  });
+        )
+      })
+    })
+  })
 
   describe('with "priority" option', function () {
     it('should throw on invalid priority', function () {
