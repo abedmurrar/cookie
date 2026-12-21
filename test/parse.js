@@ -1,8 +1,13 @@
+'use strict'
 
-var assert = require('assert');
-var Buffer = require('safe-buffer').Buffer
+// cookie 0.7.2's own tests (test/parse.js), on node:test in place of
+// mocha, with Buffer from node:buffer in place of safe-buffer.
 
-var cookie = require('..');
+const { describe, it } = require('node:test')
+const assert = require('node:assert')
+const { Buffer } = require('node:buffer')
+
+const cookie = require('..')
 
 describe('cookie.parse(str)', function () {
   it('should throw with no arguments', function () {
@@ -19,8 +24,7 @@ describe('cookie.parse(str)', function () {
   })
 
   it('should ignore OWS', function () {
-    assert.deepEqual(cookie.parse('FOO    = bar;   baz  =   raz'),
-      { FOO: 'bar', baz: 'raz' })
+    assert.deepEqual(cookie.parse('FOO    = bar;   baz  =   raz'), { FOO: 'bar', baz: 'raz' })
   })
 
   it('should parse cookie with empty value', function () {
@@ -33,8 +37,7 @@ describe('cookie.parse(str)', function () {
   })
 
   it('should URL-decode values', function () {
-    assert.deepEqual(cookie.parse('foo="bar=123456789&name=Magic+Mouse"'),
-      { foo: 'bar=123456789&name=Magic+Mouse' })
+    assert.deepEqual(cookie.parse('foo="bar=123456789&name=Magic+Mouse"'), { foo: 'bar=123456789&name=Magic+Mouse' })
 
     assert.deepEqual(cookie.parse('email=%20%22%2c%3b%2f'), { email: ' ",;/' })
   })
@@ -77,9 +80,14 @@ describe('cookie.parse(str)', function () {
 describe('cookie.parse(str, options)', function () {
   describe('with "decode" option', function () {
     it('should specify alternative value decoder', function () {
-      assert.deepEqual(cookie.parse('foo="YmFy"', {
-        decode: function (v) { return Buffer.from(v, 'base64').toString() }
-      }), { foo: 'bar' })
+      assert.deepEqual(
+        cookie.parse('foo="YmFy"', {
+          decode: function (v) {
+            return Buffer.from(v, 'base64').toString()
+          }
+        }),
+        { foo: 'bar' }
+      )
     })
   })
 })

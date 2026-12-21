@@ -8,6 +8,26 @@
 
 Basic HTTP cookie parser and serializer for HTTP servers.
 
+## This fork
+
+This is [abedmurrar/cookie](https://github.com/abedmurrar/cookie), a fork of
+[jshttp/cookie](https://github.com/jshttp/cookie) used by
+[abedmurrar/express](https://github.com/abedmurrar/express). The `0.x` branch
+gives exactly the result cookie 0.7.2 gives, for every input, throws the same
+errors, and reads the options in the same order (a property test checks it
+against the npm package). It differs only in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS, with types in the
+    shape of `@types/cookie` 0.6.0 (1.x and 2.x change the API and how
+    values are serialised, so Express takes them on its next major line;
+    2.x is also ESM-only)
+  * Node.js 22 or newer, and no dependencies
+  * tests on `node:test`, with 100% coverage, and a benchmark against 0.7.2
+
+`master` mirrors upstream.
+
+It is not published to npm: abedmurrar/express vendors it.
+
 ## Installation
 
 This is a [Node.js](https://nodejs.org/en/) module available through the
@@ -17,6 +37,8 @@ This is a [Node.js](https://nodejs.org/en/) module available through the
 ```sh
 $ npm install cookie
 ```
+
+(That installs upstream's package. This fork isn't on npm; see "This fork".)
 
 ## API
 
