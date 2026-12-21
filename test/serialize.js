@@ -23,7 +23,7 @@ describe('cookie.serialize(name, value)', function () {
   })
 
   it('should serialize valid name', function () {
-    var validNames = [
+    const validNames = [
       'foo',
       'foo!bar',
       'foo#bar',
@@ -47,7 +47,7 @@ describe('cookie.serialize(name, value)', function () {
   })
 
   it('should throw for invalid name', function () {
-    var invalidNames = [
+    const invalidNames = [
       'foo\n',
       'foo\u280a',
       'foo/foo',
@@ -77,7 +77,7 @@ describe('cookie.serialize(name, value)', function () {
 describe('cookie.serialize(name, value, options)', function () {
   describe('with "domain" option', function () {
     it('should serialize valid domain', function () {
-      var validDomains = [
+      const validDomains = [
         'example.com',
         'sub.example.com',
         '.example.com',
@@ -93,7 +93,7 @@ describe('cookie.serialize(name, value, options)', function () {
     })
 
     it('should throw for invalid domain', function () {
-      var invalidDomains = [
+      const invalidDomains = [
         'example.com\n',
         'sub.example.com\u0000',
         'my site.org',
@@ -226,7 +226,7 @@ describe('cookie.serialize(name, value, options)', function () {
 
   describe('with "path" option', function () {
     it('should serialize path', function () {
-      var validPaths = [
+      const validPaths = [
         '/',
         '/login',
         '/foo.bar/baz',
@@ -248,7 +248,7 @@ describe('cookie.serialize(name, value, options)', function () {
     })
 
     it('should throw for invalid value', function () {
-      var invalidPaths = [
+      const invalidPaths = [
         '/\n',
         '/foo\u0000',
         '/path/with\rnewline',
